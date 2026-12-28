@@ -1,0 +1,25 @@
+{
+  "name": "qa-automation-blueprint",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Production-grade QA Automation Blueprint: Playwright POM, Vitest, Bruno API, k6, Grimoir & Guardian.",
+  "scripts": {
+    "app:start": "node demo-app/server.mjs",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:security": "playwright test --grep @security",
+    "test:api": "npx --yes @usebruno/cli run tests/api/bruno --env local",
+    "test:perf:smoke": "k6 run tests/perf/k6/smoke.js --summary-export=reports/k6-summary.json",
+    "test:perf:load": "k6 run tests/perf/k6/load.js --summary-export=reports/k6-load-summary.json",
+    "report:grimoir": "npx --yes github:meden2010/grimoir generate --input ./reports --output ./site --no-serve",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "typescript": "~5.6.2",
+    "vitest": "^2.1.8"
+  }
+}

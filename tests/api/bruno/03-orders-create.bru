@@ -1,0 +1,30 @@
+meta {
+  name: Create Order (Admin)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "reference": "SF-BRU-500",
+    "destination": "Guadalajara, MX",
+    "weightKg": 500,
+    "express": false
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.order.reference: eq SF-BRU-500
+  res.body.order.quoteUsd: eq 2025
+}

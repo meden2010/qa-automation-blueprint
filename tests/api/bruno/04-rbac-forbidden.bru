@@ -1,0 +1,27 @@
+meta {
+  name: RBAC Viewer Forbidden (403)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{viewerToken}}
+}
+
+body:json {
+  {
+    "reference": "SF-RBAC-403",
+    "destination": "Blocked City",
+    "weightKg": 50
+  }
+}
+
+assert {
+  res.status: eq 403
+}
