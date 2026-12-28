@@ -11,8 +11,9 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:security": "playwright test --grep @security",
     "test:api": "cd tests/api/bruno && npx --yes @usebruno/cli run --env local",
-    "test:perf:smoke": "k6 run tests/perf/k6/smoke.js --summary-export=reports/k6-summary.json",
-    "test:perf:load": "k6 run tests/perf/k6/load.js --summary-export=reports/k6-load-summary.json",
+    "test:perf:smoke": "k6 run tests/perf/k6/smoke.js --summary-export=reports/k6-results.json",
+    "test:perf:load": "k6 run tests/perf/k6/load.js --summary-export=reports/k6-results.json",
+    "test:lighthouse": "npx --yes lighthouse http://127.0.0.1:4321 --output=json --output-path=reports/lighthouse-results.json --quiet --chrome-flags='--headless=new --no-sandbox'",
     "report:grimoir": "npx --yes github:meden2010/grimoir generate --input ./reports --output ./site --no-serve",
     "typecheck": "tsc --noEmit"
   },
