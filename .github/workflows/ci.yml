@@ -27,6 +27,8 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: oven-sh/setup-bun@v2
+
       - name: Install dependencies
         run: npm ci
 
@@ -46,24 +48,33 @@ jobs:
         run: |
           node demo-app/server.mjs &
           SERVER_PID=$!
-          npx wait-on http://127.0.0.1:4321/api/health --timeout 15000 || sleep 2
-          npx --yes @usebruno/cli run tests/api/bruno --env local
-          kill $SERVER_PID || true
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:4321/api/health && break
+            sleep 0.5
+          done
+          (cd tests/api/bruno && npx --yes @usebruno/cli run --env local)
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
 
       - name: Run Performance Smoke Test (k6)
-        uses: grafana/setup-k6-action@v1
-      - name: Execute k6 smoke with JSON summary
         run: |
           node demo-app/server.mjs &
           SERVER_PID=$!
-          sleep 2
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:4321/api/health && break
+            sleep 0.5
+          done
           k6 run tests/perf/k6/smoke.js --summary-export=reports/k6-summary.json
-          kill $SERVER_PID || true
 
       - name: Generate Unified Report with Grimoir
         run: |
-          npx --yes github:meden2010/grimoir generate --input ./reports --output ./site --no-serve
-          ls -la ./site
+          git clone --depth 1 https://github.com/meden2010/grimoir.git /tmp/grimoir
+          (cd /tmp/grimoir && bun install --frozen-lockfile && bun run build)
+          bun /tmp/grimoir/dist/cli/index.js generate --input ./reports --output ./site --no-serve
+          ls -lh ./site
 
       - name: Upload Grimoir Report Artifact
         uses: actions/upload-artifact@v4
