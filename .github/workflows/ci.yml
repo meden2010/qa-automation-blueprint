@@ -72,7 +72,7 @@ jobs:
       - name: Generate Unified Report with Grimoir
         run: |
           git clone --depth 1 https://github.com/meden2010/grimoir.git /tmp/grimoir
-          (cd /tmp/grimoir && bun install --frozen-lockfile && bun run build)
+          (cd /tmp/grimoir && bun install && bun run build)
           bun /tmp/grimoir/dist/cli/index.js generate --input ./reports --output ./site --no-serve
           ls -lh ./site
 
